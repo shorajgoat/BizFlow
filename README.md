@@ -1,181 +1,132 @@
-<div align="center">
-
 # BizFlow
 
-### Java & Spring Boot Jewellery Business Management API
+BizFlow is a Java 17 and Spring Boot REST backend for jewellery business operations.
 
-A production-minded backend for managing jewellery inventory, customers, suppliers, purchasing, sales, expenses, and business reporting.
+## Implemented features
 
-[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.java.com/)
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Maven](https://img.shields.io/badge/Maven-Build-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)](https://maven.apache.org/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+- JWT access/refresh authentication and BCrypt passwords
+- ADMIN and STAFF authorization
+- Products, categories, suppliers and customers
+- Stocked purchases and transactional sales
+- Customer due and settlement workflows
+- Box orders and expenses
+- Daily and monthly reports
+- Paginated APIs and JPA product filtering
+- Swagger/OpenAPI documentation
+- PostgreSQL, Flyway and Docker Compose
 
-</div>
+## Built-in web interface
 
----
+Spring Boot serves the bundled interface from `/` and `/index.html`; it uses the same-origin `/api` endpoints and requires a signed-in account. The interface supports inventory and category management, customer/supplier records, sales, purchases, customer due settlement, box-supply orders, expenses, daily reports and staff activation.
 
-## About the project
-
-**BizFlow** is a Java-first REST API that gives jewellery businesses a single backend for daily operations. It is designed around clear domain modules, a layered Spring architecture, secure authentication, transactional business workflows, and consistent API responses.
-
-The repository is primarily a **Java / Spring Boot backend**. The small HTML portion provides the bundled landing page; the core application, business rules, persistence, security, and API design are implemented in Java.
-
-## What it can do
-
-- **Authentication and authorization** — JWT access and refresh tokens, BCrypt password hashing, and `ADMIN` / `STAFF` role-based access control.
-- **Inventory management** — products, categories, stock levels, pagination, sorting, and dynamic filtering with JPA Specifications.
-- **Sales and POS workflows** — transactional billing, automatic stock deduction, historical sale pricing, and customer due tracking.
-- **Purchasing** — supplier restocking workflows with purchase items and stock updates.
-- **Customer and supplier management** — structured CRUD APIs for business contacts and balances.
-- **Custom box orders** — order tracking with a dedicated status lifecycle.
-- **Expense tracking** — record and manage operational expenses.
-- **Business reporting** — daily and monthly sales and expense aggregation.
-- **Consistent error handling** — centralized exception handling with predictable JSON responses.
-- **Interactive API documentation** — Swagger / OpenAPI UI for exploring and testing endpoints.
-- **Containerized development** — Docker Compose setup for running the API with PostgreSQL.
-
-## Java technology stack
-
-| Area | Technology |
-| --- | --- |
-| Language | **Java 17** |
-| Framework | **Spring Boot 3.5.4** |
-| Web layer | Spring Web / REST APIs |
-| Security | Spring Security, JWT, BCrypt |
-| Persistence | Spring Data JPA, Hibernate |
-| Database | PostgreSQL |
-| Validation | Jakarta Bean Validation |
-| API documentation | Springdoc OpenAPI / Swagger UI |
-| Testing | Spring Boot Test, JUnit 5 |
-| Build tool | Maven |
-| Deployment | Docker, Docker Compose |
+The UI only exposes workflows persisted by the backend. Sales can be recorded as cash, bank, QR or credit; selecting QR records the method but does not verify a payment with an external provider. Product images, customer reviews, printing/courier tracking, partial payments and configurable shop/invoice settings are not backend features and are not represented as working UI controls.
 
 ## Architecture
 
-BizFlow uses a **package-by-feature** structure. Each domain keeps its own controller, service, repository, entities, DTOs, and business rules close together.
-
 ```text
-com.himal.jewellery/
-├── auth/          # Login, registration, and token refresh
-├── security/      # JWT filter and token utilities
-├── config/        # Security, CORS, and OpenAPI configuration
-├── exception/     # Global error handling and domain exceptions
-├── user/          # Users, roles, and authentication DTOs
-├── product/       # Product inventory and search
-├── category/      # Product categories
-├── customer/      # Customers and outstanding dues
-├── supplier/      # Supplier management
-├── sale/          # POS sales and stock deduction
-├── purchase/      # Supplier purchases and restocking
-├── boxorder/      # Custom box-order tracking
-├── expense/       # Business expense management
-└── report/        # Sales and expense reports
+HTTP -> Controller -> Service -> Repository -> PostgreSQL
+                    |
+                DTO validation
+                    |
+          Global exception response
 ```
 
-The main request flow is:
+The project uses package-by-feature organization: `auth`, `product`, `sale`, `purchase`, `customer`, `supplier`, `expense`, `boxorder`, `report`, `security`, `config`, and `exception`.
 
-```text
-HTTP Request → Controller → Service → Repository → PostgreSQL
-                    ↓
-              DTO validation
-                    ↓
-         Consistent API response / error response
-```
+## Requirements
 
-## Important engineering decisions
+- Java 17
+- Maven 3.9+
+- PostgreSQL 16
+- Docker with Docker Compose (optional)
 
-- **DTO-based API contracts:** entities are not exposed directly from REST endpoints.
-- **Transactional sales:** completing a sale updates sales, sale items, inventory, and optional customer data as one atomic operation.
-- **Historical price accuracy:** sale item prices are captured at checkout instead of being read from the current product price later.
-- **Stateless JWT security:** requests are authenticated through signed tokens without server-side sessions.
-- **Feature-oriented modularity:** business domains remain isolated and easier to extend.
-- **Centralized exception handling:** clients receive a predictable error structure across the API.
+## Configuration
 
-## Getting started
-
-### Prerequisites
-
-- Java 17 or newer
-- Maven 3.9+ (or use the included Maven Wrapper)
-- Docker and Docker Compose **or** a local PostgreSQL installation
-
-### Run with Docker
+Copy `.env.example` and set required values:
 
 ```bash
-git clone https://github.com/shorajgoat/BizFlow.git
-cd BizFlow
-docker compose up --build
+cp .env.example .env
 ```
 
-The API is available at `http://localhost:8081`.
+Required variables:
 
-### Run locally
+- `SPRING_DATASOURCE_URL`
+- `SPRING_DATASOURCE_USERNAME`
+- `SPRING_DATASOURCE_PASSWORD`
+- `JWT_SECRET`
 
-1. Create a PostgreSQL database named `jewellery`.
-2. Configure the database credentials in `src/main/resources/application.properties`.
-3. Start the application:
+Optional variables:
+
+- `JWT_EXPIRATION`
+- `JWT_REFRESH_EXPIRATION`
+- `APP_CORS_ALLOWED_ORIGINS`
+- `APP_ADMIN_USERNAME`
+- `APP_ADMIN_PASSWORD`
+- `APP_ADMIN_FULL_NAME`
+
+## Run locally
 
 ```bash
-./mvnw spring-boot:run
-```
-
-On Windows:
-
-```powershell
 mvnw.cmd spring-boot:run
 ```
 
-## API documentation
+Application: `http://localhost:8081`
 
-After starting the application, open:
+Swagger UI: `http://localhost:8081/swagger-ui.html`
 
-- Swagger UI: <http://localhost:8081/swagger-ui.html>
-- OpenAPI JSON: <http://localhost:8081/v3/api-docs>
+OpenAPI: `http://localhost:8081/v3/api-docs`
 
-Use Swagger's **Authorize** button with a JWT access token to test protected endpoints.
+Health: `http://localhost:8081/actuator/health`
 
-## Typical API flow
+## Run with Docker Compose
 
-```text
-Register / Login
-      ↓
-Receive access + refresh tokens
-      ↓
-Authorize protected requests
-      ↓
-Create products and manage stock
-      ↓
-Process purchases and sales
-      ↓
-Review customers, expenses, and reports
+```bash
+POSTGRES_PASSWORD=choose-a-database-password JWT_SECRET=choose-a-long-random-secret docker compose up --build
 ```
+
+PostgreSQL is internal to the Compose network and is not published to the host.
+To bootstrap an ADMIN account:
+
+```bash
+POSTGRES_PASSWORD=choose-a-database-password JWT_SECRET=choose-a-long-random-secret APP_ADMIN_PASSWORD=choose-an-admin-password docker compose up --build
+```
+
+Staff accounts can be created and activated/deactivated through `/api/users/staff` and the bundled settings UI.
+Automatic database backup/restore is not implemented; use PostgreSQL-native backup procedures.
 
 ## Testing
 
-Run the test suite with the Maven Wrapper:
-
 ```bash
-./mvnw test
+mvnw.cmd clean verify
 ```
 
-## Project status
+The suite covers application startup and focused customer, sale, and registration-security behavior.
 
-BizFlow is an actively evolving Java backend project. Planned improvements include broader controller/service integration coverage, a GitHub Actions CI pipeline, Redis caching for frequently accessed inventory, and cloud deployment with managed PostgreSQL.
+## API areas
 
-## Contributing
+- `/api/auth`
+- `/api/products`
+- `/api/categories`
+- `/api/customers`
+- `/api/suppliers`
+- `/api/sales`
+- `/api/purchases`
+- `/api/box-orders`
+- `/api/expenses`
+- `/api/reports`
 
-Ideas, bug reports, and pull requests are welcome. For substantial changes, please open an issue first so the proposed design can be discussed.
+Common operations include:
 
-## License
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/auth/login` | Authenticate and receive access/refresh tokens |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/products` | Manage products and inventory |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/categories` | Manage flat product categories |
+| `POST` | `/api/sales` | Record a sale and deduct stock |
+| `POST` | `/api/purchases` | Record a purchase and increase stock |
+| `POST` | `/api/customers/{id}/settle-due?amount=...` | Settle an existing customer due |
+| `POST` | `/api/box-orders` | Create an order for box supplies |
+| `PATCH` | `/api/box-orders/{id}/status?status=...` | Update a box order (`PENDING`, `RECEIVED`, or `CANCELLED`) |
+| `GET` | `/api/reports/daily?date=YYYY-MM-DD` | Read daily sales, expense and net-profit totals (ADMIN) |
 
-No license has been declared yet. Contact the repository owner before redistributing this project.
-
----
-
-<div align="center">
-
-Built with Java, Spring Boot, PostgreSQL, and a focus on maintainable backend engineering.
-
-</div>
+Interactive API documentation is available at `/swagger-ui.html`.

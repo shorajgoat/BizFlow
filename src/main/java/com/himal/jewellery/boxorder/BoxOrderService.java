@@ -24,9 +24,13 @@ public class BoxOrderService {
         return new BoxOrderResponseDto(boxOrderRepository.save(b));
     }
     public BoxOrderResponseDto updateStatus(Long id, String status) {
+        if (!java.util.Set.of("PENDING", "RECEIVED", "CANCELLED")
+                .contains(status == null ? "" : status.trim().toUpperCase())) {
+            throw new IllegalArgumentException("Status must be PENDING, RECEIVED, or CANCELLED");
+        }
         BoxOrder b = boxOrderRepository.findById(id)
                 .orElseThrow(() -> new BoxOrderNotFoundException("Box order not found with id: " + id));
-        b.setStatus(status);
+        b.setStatus(status.trim().toUpperCase());
         return new BoxOrderResponseDto(boxOrderRepository.save(b));
     }
     public void delete(Long id) {

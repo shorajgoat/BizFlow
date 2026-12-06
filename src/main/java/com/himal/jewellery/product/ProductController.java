@@ -47,7 +47,8 @@ public class ProductController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<ProductResponseDto>> createProduct(@Valid @RequestBody ProductRequestDto dto) {
         ProductResponseDto created = productService.createProduct(dto);
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Product created", created));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(HttpStatus.CREATED.value(), "Product created", created));
     }
 
     @PutMapping("/{id}")
@@ -61,6 +62,6 @@ public class ProductController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Product deleted", null));
+        return ResponseEntity.noContent().build();
     }
 }

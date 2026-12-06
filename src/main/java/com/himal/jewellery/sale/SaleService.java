@@ -3,6 +3,7 @@ package com.himal.jewellery.sale;
 import com.himal.jewellery.customer.Customer;
 import com.himal.jewellery.customer.CustomerRepository;
 import com.himal.jewellery.exception.InsufficientStockException;
+import com.himal.jewellery.exception.CustomerNotFoundException;
 import com.himal.jewellery.exception.ProductNotFoundException;
 import com.himal.jewellery.exception.SaleNotFoundException;
 import com.himal.jewellery.product.Product;
@@ -29,14 +30,14 @@ public class SaleService {
 
         Customer customer = null;
         if (dto.getCustomerId() != null) {
-            customer = customerRepository.findById(dto.getCustomerId())
-                    .orElseThrow(() -> new ProductNotFoundException("Customer not found with id: " + dto.getCustomerId()));
+            customer = customerRepository.findWithLockById(dto.getCustomerId())
+                    .orElseThrow(() -> new CustomerNotFoundException("Customer not found with id: " + dto.getCustomerId()));
         }
 
         // Step 1: validate stock BEFORE making any changes
         List<Product> lockedProducts = new ArrayList<>();
         for (SaleItemRequestDto itemDto : dto.getItems()) {
-            Product product = productRepository.findById(itemDto.getProductId())
+            Product product = productRepository.findWithLockById(itemDto.getProductId())
                     .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + itemDto.getProductId()));
             if (product.getStock() < itemDto.getQuantity()) {
                 throw new InsufficientStockException(

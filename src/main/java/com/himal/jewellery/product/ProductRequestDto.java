@@ -3,6 +3,7 @@ package com.himal.jewellery.product;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
 
@@ -20,8 +21,10 @@ public class ProductRequestDto {
     private BigDecimal price;
 
     @NotNull(message = "Stock is required")
+    @PositiveOrZero(message = "Stock must be zero or positive")
     private Integer stock;
 
+    @PositiveOrZero(message = "Minimum stock must be zero or positive")
     private Integer minStock;
 
     private String source;

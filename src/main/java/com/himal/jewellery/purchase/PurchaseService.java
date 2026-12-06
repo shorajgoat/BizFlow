@@ -30,7 +30,7 @@ public class PurchaseService {
         Purchase purchase = new Purchase(supplier, BigDecimal.ZERO);
 
         for (PurchaseItemRequestDto itemDto : dto.getItems()) {
-            Product product = productRepository.findById(itemDto.getProductId())
+            Product product = productRepository.findWithLockById(itemDto.getProductId())
                     .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + itemDto.getProductId()));
 
             BigDecimal subtotal = itemDto.getUnitCost().multiply(BigDecimal.valueOf(itemDto.getQuantity()));

@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name="users")
@@ -21,6 +22,14 @@ private String username;
 private String password;
 @Column(nullable=false)
 private String role;
+@Column(nullable=false)
+private boolean active = true;
+@Column(nullable=false, updatable=false)
+private LocalDateTime createdAt;
+@jakarta.persistence.PrePersist
+public void onCreate() {
+    this.createdAt = LocalDateTime.now();
+}
 
 public User() {
 	
@@ -60,6 +69,9 @@ public String getRole() {
 public void setRole(String role) {
 	this.role = role;
 }
+public boolean isActive() { return active; }
+public void setActive(boolean active) { this.active = active; }
+public LocalDateTime getCreatedAt() { return createdAt; }
 
 
 

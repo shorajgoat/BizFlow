@@ -15,12 +15,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import com.himal.jewellery.user.UserRepository;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtUtil jwtUtil;
+    @Autowired
+    private UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -32,8 +35,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
 
-            if (jwtUtil.validateToken(token)) {
+            if (jwtUtil.validateToken(token) && "access".equals(jwtUtil.extractTokenType(token))) {
                 String username = jwtUtil.extractUsername(token);
+                boolean active = userRepository.findByUsername(username)
+                        .map(com.himal.jewellery.user.User::isActive)
+                        .orElse(false);
+                if (!active) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
                 String role = jwtUtil.extractRole(token);
 
                 List<GrantedAuthority> authorities = role != null

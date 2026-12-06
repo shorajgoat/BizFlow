@@ -33,13 +33,16 @@ public class AuthController {
     private UserService userService;
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<Map<String, String>>> login(@RequestBody LoginRequestDto dto) {
+    public ResponseEntity<ApiResponse<Map<String, String>>> login(@Valid @RequestBody LoginRequestDto dto) {
 
         User user = userRepo.findByUsername(dto.getUsername())
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
 
         if (!encoder.matches(dto.getPassword(), user.getPassword())) {
             throw new InvalidCredentialsException("Invalid username or password");
+        }
+        if (!user.isActive()) {
+            throw new InvalidCredentialsException("Account is inactive");
         }
 
         String accessToken = jwtUtil.generateToken(user.getUsername(), user.getRole());
@@ -55,7 +58,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<ApiResponse<String>> refresh(@RequestBody RefreshRequestDto dto) {
+    public ResponseEntity<ApiResponse<String>> refresh(@Valid @RequestBody RefreshRequestDto dto) {
 
         String token = dto.getRefreshToken();
 
@@ -71,6 +74,9 @@ public class AuthController {
 
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() -> new InvalidCredentialsException("User no longer exists"));
+        if (!user.isActive()) {
+            throw new InvalidCredentialsException("Account is inactive");
+        }
 
         String newAccessToken = jwtUtil.generateToken(user.getUsername(), user.getRole());
 
@@ -86,7 +92,7 @@ public class AuthController {
             throw new DuplicateUsernameException("Username already taken");
         }
 
-        User newUser = new User(dto.getFullName(), dto.getUsername(), dto.getPassword(), dto.getRole());
+        User newUser = new User(dto.getFullName(), dto.getUsername(), dto.getPassword(), "STAFF");
         userService.registerUser(newUser);
 
         ApiResponse<Void> response =

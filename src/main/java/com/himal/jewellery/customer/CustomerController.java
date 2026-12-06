@@ -10,8 +10,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
+import jakarta.validation.constraints.Positive;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
+@Validated
 @RequestMapping("/api/customers")
 public class CustomerController {
     @Autowired
@@ -28,7 +31,8 @@ public class CustomerController {
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<ApiResponse<CustomerResponseDto>> create(@Valid @RequestBody CustomerRequestDto dto) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Customer created", customerService.createCustomer(dto)));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(HttpStatus.CREATED.value(), "Customer created", customerService.createCustomer(dto)));
     }
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
@@ -43,12 +47,12 @@ public class CustomerController {
     }
     @PostMapping("/{id}/add-due")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<CustomerResponseDto>> addDue(@PathVariable Long id, @RequestParam BigDecimal amount) {
+    public ResponseEntity<ApiResponse<CustomerResponseDto>> addDue(@PathVariable Long id, @RequestParam @Positive BigDecimal amount) {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Due added", customerService.addDue(id, amount)));
     }
     @PostMapping("/{id}/settle-due")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<ApiResponse<CustomerResponseDto>> settleDue(@PathVariable Long id, @RequestParam BigDecimal amount) {
+    public ResponseEntity<ApiResponse<CustomerResponseDto>> settleDue(@PathVariable Long id, @RequestParam @Positive BigDecimal amount) {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Due settled", customerService.settleDue(id, amount)));
     }
 }

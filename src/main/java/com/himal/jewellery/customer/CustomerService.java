@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CustomerService {
@@ -35,15 +36,26 @@ public class CustomerService {
             throw new CustomerNotFoundException("Customer not found with id: " + id);
         customerRepository.deleteById(id);
     }
+    @Transactional
     public CustomerResponseDto addDue(Long id, BigDecimal amount) {
-        Customer c = customerRepository.findById(id)
+        if (amount == null || amount.signum() <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        Customer c = customerRepository.findWithLockById(id)
                 .orElseThrow(() -> new CustomerNotFoundException("Customer not found with id: " + id));
         c.setDueAmount(c.getDueAmount().add(amount));
         return new CustomerResponseDto(customerRepository.save(c));
     }
+    @Transactional
     public CustomerResponseDto settleDue(Long id, BigDecimal amount) {
-        Customer c = customerRepository.findById(id)
+        if (amount == null || amount.signum() <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        Customer c = customerRepository.findWithLockById(id)
                 .orElseThrow(() -> new CustomerNotFoundException("Customer not found with id: " + id));
+        if (c.getDueAmount().compareTo(amount) < 0) {
+            throw new IllegalArgumentException("Settlement amount exceeds outstanding due");
+        }
         c.setDueAmount(c.getDueAmount().subtract(amount));
         return new CustomerResponseDto(customerRepository.save(c));
     }
